@@ -230,19 +230,21 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <textarea id="rawText" placeholder="粘贴日报内容...
 
 示例：
-绿军苑支行6月8日各网点业绩汇总
+建南支行12月1日各网点业绩汇总
 一、信用卡业绩：
-绿军苑支行6月8日，信用卡进件0张，当日申激绑0户，卡分期外呼✕笔，金额✕元、乐分易成功✕笔，金额✕万元、汽车分期办理✕笔，金额✕万元；车险分期✕笔，金额✕万元。聚合码商户进件✕户，存量小蓝环商户布放激活✕户，小蓝环新增✕户。
+建南支行12月1日，信用卡进件1张，当日申激绑1户，卡分期外呼✕笔，金额✕元、乐分易成功✕笔，金额✕万元、汽车分期办理✕笔，金额✕万元；车险分期✕笔，金额✕万元。聚合码商户进件✕户，存量小蓝环商户布放激活✕户，小蓝环新增✕户。
+
 二、网金业绩：
-1.当日掌银注册9户。
-2.当日慧识客完成8户。
-3.当日山西微银行关注0户。
-4.当日柜面无卡化客户2户
-5.网点现有32人，当日体验32人。
+建南网点12月1日业绩：
+1.当日掌银注册4户。
+2.当日山西微银行关注1户。
+3.当日柜面无卡化客1户。
+4.当日到店客户乡村版掌银促活6户。
+
 三、个金业务
-绿军苑支行6月8日各网点业绩汇总
-1. 全量个人资金行外吸金50万元，其中:
-    1️⃣个人定期存款行外吸金 0万元；
+建南支行12月1日各网点业绩汇总
+1. 全量个人资金行外吸金20万元，其中:
+    1️⃣个人定期存款行外吸金20万元；
     2️⃣个人理财行外吸金X万元。
    💰 美元定期XX万美元。
 2. 代理保险：
@@ -256,7 +258,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 4. 基金
    1️⃣ 快e宝2号新开户数：X户
    2️⃣ 快e宝2号销售:X万元
-   3️⃣ 其他重点基金销售 ：X万元
+   3️⃣ 其他重点基金销售 ：0.01万元
 5. 理财
    1️⃣长辈悦享销售 X万元
    2️⃣时时付/天天利销售:X万元
@@ -266,9 +268,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
    2️⃣缴存金额：0元
 7. 社保卡: 0张
 8. 电子社保卡：2户
-9. 电子医保：3户
-10. 三方绑卡：24户
-11. 企业微信添加: X户"></textarea>
+9. 电子医保：1户
+10. 三方绑卡：17户
+11. 企业微信添加: 1户
+
+四、代理保险
+     建南支行今日出单保险保费0万元，其中期交0万元、趸交0万元、个养产品0单，金额0万元。
+   辖内12网点，今日出单网点0个。"></textarea>
         <div class="btn-group">
             <button class="btn" onclick="parseAndShow()">解析并汇总</button>
             <button class="btn btn-secondary" onclick="clearAll()">清空</button>
@@ -290,6 +296,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             <h3 style="margin-top:20px;">网金业绩汇总</h3>
             <div class="output-box" id="output3"></div>
             <button class="copy-btn" onclick="copyText('output3', this)">复制</button>
+
+            <h3 style="margin-top:20px;">代理保险出单汇总</h3>
+            <div class="output-box" id="output4"></div>
+            <button class="copy-btn" onclick="copyText('output4', this)">复制</button>
         </div>
 
         <div class="card">
@@ -394,6 +404,16 @@ function parseBranchReport(text) {
         e_medical: null,
         bindcard_bindactivate: null,
         wecom_add: null,
+        // 网金（新模板）
+        rural_mobile_activate: null,
+        // 四、代理保险出单
+        insurance_premium_total: null,
+        insurance_periodic_issued: null,
+        insurance_single_issued: null,
+        pension_insurance_count: null,
+        pension_insurance_amount: null,
+        outlets_total: null,
+        outlets_issued: null,
         raw_text: text
     };
 
@@ -462,8 +482,12 @@ function parseBranchReport(text) {
     if (m) kpi.webank_follow = parseInt2(m[1]);
 
     // 柜面/无卡化
-    m = text.match(/(?:柜面)?无卡化(?:客户)?[ \t]*(\d+|[x✕])[ \t]*户?/i);
+    m = text.match(/(?:柜面)?无卡化(?:客户?)?[ \t]*(\d+|[x✕])[ \t]*户?/i);
     if (m) kpi.cardless_counter = parseInt2(m[1]);
+
+    // 当日到店客户乡村版掌银促活
+    m = text.match(/乡村版掌银促活[ \t]*(\d+|[x✕])[ \t]*户?/i);
+    if (m) kpi.rural_mobile_activate = parseInt2(m[1]);
 
     // 网点/支行现有人数和当日体验人数
     m = text.match(/(?:网点|支行)?现有[ \t]*(\d+|[x✕])[ \t]*人[，,][ \t]*当日体验[ \t]*(\d+|[x✕])[ \t]*人/i);
@@ -500,13 +524,34 @@ function parseBranchReport(text) {
     m = text.match(/美元定期[ \t]*([\d.]+|[x✕]{1,2})[ \t]*万?美元/i);
     if (m) kpi.usd_deposit = parseNumber(m[1]);
 
-    // 期交
-    m = text.match(/期交[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
+    const insuranceSplit = text.split(/四、\s*代理保险/);
+    const personalPart = insuranceSplit[0];
+    const issuedPart = insuranceSplit.length > 1 ? insuranceSplit.slice(1).join('\n') : '';
+
+    // 个金第2条：期交 / 趸交（不含第四节出单）
+    m = personalPart.match(/期交[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
     if (m) kpi.insurance_periodic = parseNumber(m[1]);
 
-    // 趸交
-    m = text.match(/趸交[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
+    m = personalPart.match(/趸交[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
     if (m) kpi.insurance_single = parseNumber(m[1]);
+
+    if (issuedPart) {
+        m = issuedPart.match(/出单保险保费[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
+        if (m) kpi.insurance_premium_total = parseNumber(m[1]);
+        m = issuedPart.match(/期交[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
+        if (m) kpi.insurance_periodic_issued = parseNumber(m[1]);
+        m = issuedPart.match(/趸交[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
+        if (m) kpi.insurance_single_issued = parseNumber(m[1]);
+        m = issuedPart.match(/个养产品[ \t]*(\d+|[x✕])[ \t]*单[，,]?[ \t]*金额[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
+        if (m) {
+            kpi.pension_insurance_count = parseInt2(m[1]);
+            kpi.pension_insurance_amount = parseNumber(m[2]);
+        }
+        m = issuedPart.match(/辖内[ \t]*(\d+|[x✕])[ \t]*网点/i);
+        if (m) kpi.outlets_total = parseInt2(m[1]);
+        m = issuedPart.match(/今日出单网点[ \t]*(\d+|[x✕])[ \t]*个/i);
+        if (m) kpi.outlets_issued = parseInt2(m[1]);
+    }
 
     // 代销贵金属
     m = text.match(/代销[ \t]*[：:]?[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
@@ -645,15 +690,27 @@ function aggregateKpis(kpis) {
         'lefenyi_count', 'lefenyi_amount', 'car_installment_count', 'car_installment_amount',
         'car_insurance_count', 'car_insurance_amount', 'juhe_merchant', 'xiaolanhuan_activate', 'xiaolanhuan_new',
         'mobile_bank_register', 'huishike', 'webank_follow', 'cardless_counter', 'staff_current', 'staff_experience',
+        'rural_mobile_activate',
         'personal_external_total', 'fixed_deposit', 'external_deposit', 'wealth_external', 'usd_deposit', 'insurance_periodic', 'insurance_single',
         'gold_consignment', 'gold_self', 'silver_self', 'cunjintong_signup', 'cunjintong_amount',
         'kuaibao_new', 'kuaibao_sales', 'fund_sales',
         'wealth_elder', 'wealth_daily', 'wealth_other',
         'pension_account', 'pension_amount', 'social_security_card', 'e_social_security', 'e_medical',
-        'bindcard_bindactivate', 'wecom_add'
+        'bindcard_bindactivate', 'wecom_add',
+        'insurance_premium_total', 'insurance_periodic_issued', 'insurance_single_issued',
+        'pension_insurance_count', 'pension_insurance_amount', 'outlets_issued'
     ];
     for (const f of fields) {
         agg[f] = sumValues(kpis.map(k => k[f]));
+    }
+    // 辖内网点：各支行都填同一个组织口径数字时不累加
+    const outletTotals = kpis.map(k => k.outlets_total).filter(v => v != null);
+    if (outletTotals.length === 0) {
+        agg.outlets_total = null;
+    } else if (new Set(outletTotals).size === 1) {
+        agg.outlets_total = outletTotals[0];
+    } else {
+        agg.outlets_total = sumValues(outletTotals);
     }
     return agg;
 }
@@ -673,7 +730,7 @@ function generateSummaryPersonal(kpi) {
     const ds = formatDate(kpi.date);
     return `${kpi.branch}${ds}各网点业绩汇总
 1. 全量个人资金行外吸金${fmt(kpi.personal_external_total)}万元，其中:
-    1️⃣个人定期存款行外吸金 ${fmt(kpi.external_deposit)} 万元；
+    1️⃣个人定期存款行外吸金 ${fmt(kpi.external_deposit)}万元；
     2️⃣个人理财行外吸金${fmt(kpi.wealth_external)}万元。
    💰 美元定期${fmt(kpi.usd_deposit)}万美元。
 2. 代理保险：
@@ -705,11 +762,15 @@ function generateSummaryPersonal(kpi) {
 function generateSummaryNet(kpi) {
     const ds = formatDate(kpi.date);
     return `${kpi.branch}${ds}业绩：
-1.当日掌银注册${fmt(kpi.mobile_bank_register)}户
-2.当日慧识客完成 ${fmt(kpi.huishike)}户
-3.当日山西微银行关注${fmt(kpi.webank_follow)}户
-4. 当日无卡化${fmt(kpi.cardless_counter)}户
-5.支行现有 ${fmt(kpi.staff_current)}人，当日体验 ${fmt(kpi.staff_experience)}人。`;
+1.当日掌银注册${fmt(kpi.mobile_bank_register)}户。
+2.当日山西微银行关注${fmt(kpi.webank_follow)}户。
+3.当日柜面无卡化客户${fmt(kpi.cardless_counter)}户。
+4.当日到店客户乡村版掌银促活${fmt(kpi.rural_mobile_activate)}户。`;
+}
+
+function generateSummaryInsurance(kpi) {
+    return `${kpi.branch}今日出单保险保费${fmt(kpi.insurance_premium_total)}万元，其中期交${fmt(kpi.insurance_periodic_issued)}万元、趸交${fmt(kpi.insurance_single_issued)}万元、个养产品${fmt(kpi.pension_insurance_count)}单，金额${fmt(kpi.pension_insurance_amount)}万元。
+辖内${fmt(kpi.outlets_total)}网点，今日出单网点${fmt(kpi.outlets_issued)}个。`;
 }
 
 function generateSummaryCredit(kpi) {
@@ -740,6 +801,7 @@ function parseAndShow() {
     document.getElementById('output1').textContent = generateSummaryPersonal(aggregatedKpi);
     document.getElementById('output2').textContent = generateSummaryCredit(aggregatedKpi);
     document.getElementById('output3').textContent = generateSummaryNet(aggregatedKpi);
+    document.getElementById('output4').textContent = generateSummaryInsurance(aggregatedKpi);
 
     const dateStr = aggregatedKpi.date ?
         `${aggregatedKpi.date.getFullYear()}年${aggregatedKpi.date.getMonth()+1}月${aggregatedKpi.date.getDate()}日` : '';
@@ -768,11 +830,9 @@ function renderTable() {
         { name: '小蓝环激活', cls: 'th-credit', field: 'xiaolanhuan_activate' },
         { name: '小蓝环新增', cls: 'th-credit', field: 'xiaolanhuan_new' },
         { name: '掌银', cls: 'th-net', field: 'mobile_bank_register' },
-        { name: '慧识客', cls: 'th-net', field: 'huishike' },
         { name: '微银行', cls: 'th-net', field: 'webank_follow' },
         { name: '无卡化', cls: 'th-net', field: 'cardless_counter' },
-        { name: '现有人数', cls: 'th-net', field: 'staff_current' },
-        { name: '体验人数', cls: 'th-net', field: 'staff_experience' },
+        { name: '乡村版促活', cls: 'th-net', field: 'rural_mobile_activate' },
         { name: '全量行外', cls: 'th-personal', field: 'personal_external_total' },
         { name: '定期', cls: 'th-personal', field: 'fixed_deposit' },
         { name: '定期行外', cls: 'th-personal', field: 'external_deposit' },
@@ -780,6 +840,13 @@ function renderTable() {
         { name: '美元定期', cls: 'th-personal', field: 'usd_deposit' },
         { name: '期交', cls: 'th-personal', field: 'insurance_periodic' },
         { name: '趸交', cls: 'th-personal', field: 'insurance_single' },
+        { name: '出单保费', cls: 'th-personal', field: 'insurance_premium_total' },
+        { name: '出单期交', cls: 'th-personal', field: 'insurance_periodic_issued' },
+        { name: '出单趸交', cls: 'th-personal', field: 'insurance_single_issued' },
+        { name: '个养单', cls: 'th-personal', field: 'pension_insurance_count' },
+        { name: '个养额', cls: 'th-personal', field: 'pension_insurance_amount' },
+        { name: '辖内网点', cls: 'th-personal', field: 'outlets_total' },
+        { name: '出单网点', cls: 'th-personal', field: 'outlets_issued' },
         { name: '代销', cls: 'th-personal', field: 'gold_consignment' },
         { name: '黄金克', cls: 'th-personal', field: 'gold_self' },
         { name: '白银克', cls: 'th-personal', field: 'silver_self' },
@@ -904,11 +971,9 @@ function exportExcel() {
         { name: '小蓝环激活', field: 'xiaolanhuan_activate' },
         { name: '小蓝环新增', field: 'xiaolanhuan_new' },
         { name: '掌银注册', field: 'mobile_bank_register' },
-        { name: '慧识客', field: 'huishike' },
         { name: '微银行关注', field: 'webank_follow' },
         { name: '无卡化', field: 'cardless_counter' },
-        { name: '现有人数', field: 'staff_current' },
-        { name: '体验人数', field: 'staff_experience' },
+        { name: '乡村版掌银促活', field: 'rural_mobile_activate' },
         { name: '全量行外吸金(万)', field: 'personal_external_total' },
         { name: '定期存款(万)', field: 'fixed_deposit' },
         { name: '个人定期行外吸金(万)', field: 'external_deposit' },
@@ -916,6 +981,13 @@ function exportExcel() {
         { name: '美元定期(万美元)', field: 'usd_deposit' },
         { name: '期交(万)', field: 'insurance_periodic' },
         { name: '趸交(万)', field: 'insurance_single' },
+        { name: '出单保费(万)', field: 'insurance_premium_total' },
+        { name: '出单期交(万)', field: 'insurance_periodic_issued' },
+        { name: '出单趸交(万)', field: 'insurance_single_issued' },
+        { name: '个养产品(单)', field: 'pension_insurance_count' },
+        { name: '个养金额(万)', field: 'pension_insurance_amount' },
+        { name: '辖内网点', field: 'outlets_total' },
+        { name: '出单网点', field: 'outlets_issued' },
         { name: '代销(万)', field: 'gold_consignment' },
         { name: '自营黄金(克)', field: 'gold_self' },
         { name: '自营白银(克)', field: 'silver_self' },
