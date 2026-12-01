@@ -232,7 +232,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 示例：
 建南支行12月1日各网点业绩汇总
 一、信用卡业绩：
-建南支行12月1日，信用卡进件1张，当日申激绑1户，卡分期外呼✕笔，金额✕元、乐分易成功✕笔，金额✕万元、汽车分期办理✕笔，金额✕万元；车险分期✕笔，金额✕万元。聚合码商户进件✕户，存量小蓝环商户布放激活✕户，小蓝环新增✕户。
+建南支行12月1日，信用卡进件1张，当日申激绑户，卡分期外呼✕笔，金额✕元、乐分易成功笔，金额✕万元、汽车分期办理✕笔，金额✕万元；车险分期✕笔，金额✕万元。聚合码商户进件✕户，存量小蓝环商户布放激活✕户，小蓝环新增✕户。
 
 二、网金业绩：
 建南网点12月1日业绩：
@@ -245,36 +245,36 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 建南支行12月1日各网点业绩汇总
 1. 全量个人资金行外吸金20万元，其中:
     1️⃣个人定期存款行外吸金20万元；
-    2️⃣个人理财行外吸金X万元。
+    2️⃣个人理财行外吸金万元。
    💰 美元定期XX万美元。
 2. 代理保险：
    期交X万元
    趸交X万元
 3. 贵金属：
-   1️⃣ 代销: X万元
-   2️⃣ 自营黄金: X克
+   1️⃣ 代销:万元
+   2️⃣ 自营黄金: 克
    3️⃣ 自营白银: X克
-   4️⃣ 存金通新签约：X户（目标每网点每日1户）
+   4️⃣ 存金通新签约：户（目标每网点每日1户）
 4. 基金
    1️⃣ 快e宝2号新开户数：X户
-   2️⃣ 快e宝2号销售:X万元
+   2️⃣ 快e宝2号销售:万元
    3️⃣ 其他重点基金销售 ：0.01万元
 5. 理财
    1️⃣长辈悦享销售 X万元
    2️⃣时时付/天天利销售:X万元
-   3️⃣其他农银或法巴销售：X万
+   3️⃣其他农银或法巴销售:万
 6. 个人养老金
-   1️⃣ 开户数: 0个
-   2️⃣缴存金额：0元
-7. 社保卡: 0张
+   1️⃣ 开户数:个
+   2️⃣缴存金额:元
+7. 社保卡:张
 8. 电子社保卡：2户
-9. 电子医保：1户
+9. 电子医保1户
 10. 三方绑卡：17户
 11. 企业微信添加: 1户
 
 四、代理保险
-     建南支行今日出单保险保费0万元，其中期交0万元、趸交0万元、个养产品0单，金额0万元。
-   辖内12网点，今日出单网点0个。"></textarea>
+     xx支行今日出单保险保费xx万元，其中期交xx万元、趸交xx万元、个养产品xx单，金额xx万元。
+   辖内12网点，今日出单网点xx个。"></textarea>
         <div class="btn-group">
             <button class="btn" onclick="parseAndShow()">解析并汇总</button>
             <button class="btn btn-secondary" onclick="clearAll()">清空</button>
@@ -319,10 +319,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 <script>
 // ========== 解析逻辑 ==========
 
+// 数字或占位符：0 / X / ✕ / XX / xx / × → 0；缺省数字单独处理为 null
+const NUM_TOKEN = '(?:[-－—]?\\d+(?:\\.\\d+)?|[x✕×]{1,2})';
+
 function parseNumber(text) {
+    if (text == null) return null;
+    text = String(text).trim();
     if (!text) return null;
-    text = text.trim();
-    if (/^(?:x{1,2}|✕)$/i.test(text)) return 0;
+    if (/^(?:x{1,2}|✕+|×+)$/i.test(text)) return 0;
     text = text.replace(/－/g, '-').replace(/—/g, '-');
     const num = parseFloat(text);
     return isNaN(num) ? null : num;
@@ -331,6 +335,20 @@ function parseNumber(text) {
 function parseInt2(text) {
     const val = parseNumber(text);
     return val === null ? null : Math.floor(val);
+}
+
+function capNum(match, index) {
+    if (!match || match[index] == null || match[index] === '') return null;
+    return parseNumber(match[index]);
+}
+
+function capInt(match, index) {
+    const val = capNum(match, index);
+    return val === null ? null : Math.floor(val);
+}
+
+function rx(pattern, flags) {
+    return new RegExp(pattern, flags == null ? 'i' : flags);
 }
 
 function extractBranchDate(text) {
@@ -371,7 +389,7 @@ function parseBranchReport(text) {
         juhe_merchant: null,
         xiaolanhuan_activate: null,
         xiaolanhuan_new: null,
-        // 网金
+        // 网金（旧字段仅解析、不展示）
         mobile_bank_register: null,
         huishike: null,
         webank_follow: null,
@@ -421,222 +439,222 @@ function parseBranchReport(text) {
     kpi.branch = bd.branch;
     kpi.date = bd.date;
 
+    let m;
+
     // 信用卡进件
-    let m = text.match(/信用卡进件\s*(\d+|[x✕])\s*张/i);
-    if (m) kpi.credit_card_submit = parseInt2(m[1]);
+    m = text.match(rx(`信用卡进件\\s*(${NUM_TOKEN})?\\s*张`));
+    if (m) kpi.credit_card_submit = capInt(m, 1);
 
-    // 申激绑（兼容"申激"和"申激绑"两种写法）
-    m = text.match(/申激(?:绑)?\s*(\d+|[x✕])\s*户/i);
-    if (m) kpi.credit_card_bindactivate = parseInt2(m[1]);
+    // 申激绑（兼容"申激"和"申激绑"两种写法；无数字则为空）
+    m = text.match(rx(`申激(?:绑)?\\s*(${NUM_TOKEN})?\\s*户`));
+    if (m) kpi.credit_card_bindactivate = capInt(m, 1);
 
-    // 卡分期外呼
-    m = text.match(/卡分期外呼\s*(\d+|[x✕])\s*笔[，,]?\s*金额\s*([\d.]+|[x✕])\s*万?元/i);
+    // 卡分期外呼（笔数或金额可缺）
+    m = text.match(rx(`卡分期外呼\\s*(${NUM_TOKEN})?\\s*笔[，,]?\\s*金额\\s*(${NUM_TOKEN})?\\s*万?元`));
     if (m) {
-        kpi.card_installment_calls = parseInt2(m[1]);
-        kpi.card_installment_amount = parseNumber(m[2]);
+        kpi.card_installment_calls = capInt(m, 1);
+        kpi.card_installment_amount = capNum(m, 2);
     }
 
-    // 乐分易
-    m = text.match(/乐分易成功[ \t]*(\d+|[x✕])[ \t]*笔[，,]?[ \t]*金额[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
+    // 乐分易（允许"成功笔，金额✕万元"这种缺笔数写法）
+    m = text.match(rx(`乐分易成功[ \\t]*(${NUM_TOKEN})?[ \\t]*笔[，,]?[ \\t]*金额[ \\t]*(${NUM_TOKEN})?[ \\t]*万元?`));
     if (m) {
-        kpi.lefenyi_count = parseInt2(m[1]);
-        kpi.lefenyi_amount = parseNumber(m[2]);
+        kpi.lefenyi_count = capInt(m, 1);
+        kpi.lefenyi_amount = capNum(m, 2);
     }
 
     // 汽车分期
-    m = text.match(/汽车分期办理[ \t]*(\d+|[x✕])[ \t]*笔[，,]?[ \t]*金额[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
+    m = text.match(rx(`汽车分期办理[ \\t]*(${NUM_TOKEN})?[ \\t]*笔[，,]?[ \\t]*金额[ \\t]*(${NUM_TOKEN})?[ \\t]*万元?`));
     if (m) {
-        kpi.car_installment_count = parseInt2(m[1]);
-        kpi.car_installment_amount = parseNumber(m[2]);
+        kpi.car_installment_count = capInt(m, 1);
+        kpi.car_installment_amount = capNum(m, 2);
     }
 
     // 车险分期
-    m = text.match(/车险分期[ \t]*(\d+|[x✕])[ \t]*笔[，,]?[ \t]*金额[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
+    m = text.match(rx(`车险分期[ \\t]*(${NUM_TOKEN})?[ \\t]*笔[，,]?[ \\t]*金额[ \\t]*(${NUM_TOKEN})?[ \\t]*万元?`));
     if (m) {
-        kpi.car_insurance_count = parseInt2(m[1]);
-        kpi.car_insurance_amount = parseNumber(m[2]);
+        kpi.car_insurance_count = capInt(m, 1);
+        kpi.car_insurance_amount = capNum(m, 2);
     }
 
     // 聚合码商户进件
-    m = text.match(/聚合码商户进件[ \t]*(\d+|[x✕])[ \t]*户?/i);
-    if (m) kpi.juhe_merchant = parseInt2(m[1]);
+    m = text.match(rx(`聚合码商户进件[ \\t]*(${NUM_TOKEN})?[ \\t]*户?`));
+    if (m) kpi.juhe_merchant = capInt(m, 1);
 
-    // 小蓝环存量激活
-    m = text.match(/(?:存量)?小蓝环(?:商户)?(?:布放)?激活[ \t]*(\d+|[x✕])[ \t]*户?/i);
-    if (m) kpi.xiaolanhuan_activate = parseInt2(m[1]);
+    // 小蓝环存量激活（只解析，不进入复制文本 / 表格 / Excel）
+    m = text.match(rx(`(?:存量)?小蓝环(?:商户)?(?:布放)?激活[ \\t]*(${NUM_TOKEN})?[ \\t]*户?`));
+    if (m) kpi.xiaolanhuan_activate = capInt(m, 1);
 
     // 小蓝环新增
-    m = text.match(/小蓝环新增[ \t]*(\d+|[x✕])[ \t]*户?/i);
-    if (m) kpi.xiaolanhuan_new = parseInt2(m[1]);
+    m = text.match(rx(`小蓝环新增[ \\t]*(${NUM_TOKEN})?[ \\t]*户?`));
+    if (m) kpi.xiaolanhuan_new = capInt(m, 1);
 
     // 掌银注册
-    m = text.match(/掌银注册[ \t]*(\d+|[x✕])[ \t]*户?/i);
-    if (m) kpi.mobile_bank_register = parseInt2(m[1]);
+    m = text.match(rx(`掌银注册[ \\t]*(${NUM_TOKEN})[ \\t]*户?`));
+    if (m) kpi.mobile_bank_register = capInt(m, 1);
 
-    // 慧识客
-    m = text.match(/慧识客完成[ \t]*(\d+|[x✕])[ \t]*户?/i);
-    if (m) kpi.huishike = parseInt2(m[1]);
+    // 慧识客（旧模板残留，仅解析不展示）
+    m = text.match(rx(`慧识客完成[ \\t]*(${NUM_TOKEN})[ \\t]*户?`));
+    if (m) kpi.huishike = capInt(m, 1);
 
     // 山西微银行关注
-    m = text.match(/(?:山西)?微银行关注[ \t]*(\d+|[x✕])[ \t]*户?/i);
-    if (m) kpi.webank_follow = parseInt2(m[1]);
+    m = text.match(rx(`(?:山西)?微银行关注[ \\t]*(${NUM_TOKEN})[ \\t]*户?`));
+    if (m) kpi.webank_follow = capInt(m, 1);
 
-    // 柜面/无卡化
-    m = text.match(/(?:柜面)?无卡化(?:客户?)?[ \t]*(\d+|[x✕])[ \t]*户?/i);
-    if (m) kpi.cardless_counter = parseInt2(m[1]);
+    // 柜面/无卡化（输入"柜面无卡化客"，输出"柜面无卡化客户"）
+    m = text.match(rx(`(?:柜面)?无卡化(?:客户?)?[ \\t]*(${NUM_TOKEN})[ \\t]*户?`));
+    if (m) kpi.cardless_counter = capInt(m, 1);
 
     // 当日到店客户乡村版掌银促活
-    m = text.match(/乡村版掌银促活[ \t]*(\d+|[x✕])[ \t]*户?/i);
-    if (m) kpi.rural_mobile_activate = parseInt2(m[1]);
+    m = text.match(rx(`乡村版掌银促活[ \\t]*(${NUM_TOKEN})[ \\t]*户?`));
+    if (m) kpi.rural_mobile_activate = capInt(m, 1);
 
-    // 网点/支行现有人数和当日体验人数
-    m = text.match(/(?:网点|支行)?现有[ \t]*(\d+|[x✕])[ \t]*人[，,][ \t]*当日体验[ \t]*(\d+|[x✕])[ \t]*人/i);
+    // 网点/支行现有人数和当日体验人数（旧模板残留，仅解析不展示）
+    m = text.match(rx(`(?:网点|支行)?现有[ \\t]*(${NUM_TOKEN})[ \\t]*人[，,][ \\t]*当日体验[ \\t]*(${NUM_TOKEN})[ \\t]*人`));
     if (m) {
-        kpi.staff_current = parseInt2(m[1]);
-        kpi.staff_experience = parseInt2(m[2]);
+        kpi.staff_current = capInt(m, 1);
+        kpi.staff_experience = capInt(m, 2);
     }
-
-    const numToken = '[\\d.\\-－—]+|[x✕]{1,2}';
 
     // 全量个人资金行外吸金
-    m = text.match(new RegExp(`全量个人资金行外吸金[ \\t]*(${numToken})[ \\t]*万元?`, 'i'));
-    if (m) kpi.personal_external_total = parseNumber(m[1]);
+    m = text.match(rx(`全量个人资金行外吸金[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    if (m) kpi.personal_external_total = capNum(m, 1);
 
     // 个人定期存款行外吸金
-    m = text.match(new RegExp(`个人定期存款行外吸金[ \\t]*(${numToken})[ \\t]*万元?`, 'i'));
-    if (m) kpi.external_deposit = parseNumber(m[1]);
+    m = text.match(rx(`个人定期存款行外吸金[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    if (m) kpi.external_deposit = capNum(m, 1);
 
-    // 个人理财行外吸金
-    m = text.match(new RegExp(`个人理财行外吸金[ \\t]*(${numToken})[ \\t]*万元?`, 'i'));
-    if (m) kpi.wealth_external = parseNumber(m[1]);
+    // 个人理财行外吸金（"吸金万元"无数字 → 留空）
+    m = text.match(rx(`个人理财行外吸金[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    if (m) kpi.wealth_external = capNum(m, 1);
 
-    // 定期存款 + 行外定期新增
-    m = text.match(/定期存款[：: ][ \t]*([\d.\-－—]+|[x✕])[ \t]*万元?[，,（(]?[ \t]*(?:不含外币[），)]?[ \t]*[，,]?[ \t]*)?其中[：:]?[ \t]*(?:行外(?:定期新增合计|吸[进金]))[ \t]*([\d.\-－—]+|[x✕])[ \t]*万/i);
+    // 定期存款 + 行外定期新增（旧写法，不覆盖已解析的个人定期行外吸金）
+    m = text.match(rx(`定期存款[：: ][ \\t]*(${NUM_TOKEN})[ \\t]*万元?[，,（(]?[ \\t]*(?:不含外币[），)]?[ \\t]*[，,]?[ \\t]*)?其中[：:]?[ \\t]*(?:行外(?:定期新增合计|吸[进金]))[ \\t]*(${NUM_TOKEN})[ \\t]*万`));
     if (m) {
-        kpi.fixed_deposit = parseNumber(m[1]);
-        kpi.external_deposit = parseNumber(m[2]);
+        kpi.fixed_deposit = capNum(m, 1);
+        if (kpi.external_deposit == null) kpi.external_deposit = capNum(m, 2);
     } else {
-        m = text.match(/定期存款[：:]?[ \t]*([\d.\-－—]+|[x✕])[ \t]*万元?/i);
-        if (m) kpi.fixed_deposit = parseNumber(m[1]);
+        m = text.match(rx(`(?:^|[^人])定期存款[：:][ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+        if (m) kpi.fixed_deposit = capNum(m, 1);
     }
 
-    // 美元定期
-    m = text.match(/美元定期[ \t]*([\d.]+|[x✕]{1,2})[ \t]*万?美元/i);
-    if (m) kpi.usd_deposit = parseNumber(m[1]);
+    // 美元定期（XX → 0）
+    m = text.match(rx(`美元定期[ \\t]*(${NUM_TOKEN})[ \\t]*万?美元`));
+    if (m) kpi.usd_deposit = capNum(m, 1);
 
     const insuranceSplit = text.split(/四、\s*代理保险/);
     const personalPart = insuranceSplit[0];
     const issuedPart = insuranceSplit.length > 1 ? insuranceSplit.slice(1).join('\n') : '';
 
     // 个金第2条：期交 / 趸交（不含第四节出单）
-    m = personalPart.match(/期交[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
-    if (m) kpi.insurance_periodic = parseNumber(m[1]);
+    m = personalPart.match(rx(`期交[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    if (m) kpi.insurance_periodic = capNum(m, 1);
 
-    m = personalPart.match(/趸交[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
-    if (m) kpi.insurance_single = parseNumber(m[1]);
+    m = personalPart.match(rx(`趸交[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    if (m) kpi.insurance_single = capNum(m, 1);
 
     if (issuedPart) {
-        m = issuedPart.match(/出单保险保费[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
-        if (m) kpi.insurance_premium_total = parseNumber(m[1]);
-        m = issuedPart.match(/期交[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
-        if (m) kpi.insurance_periodic_issued = parseNumber(m[1]);
-        m = issuedPart.match(/趸交[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
-        if (m) kpi.insurance_single_issued = parseNumber(m[1]);
-        m = issuedPart.match(/个养产品[ \t]*(\d+|[x✕])[ \t]*单[，,]?[ \t]*金额[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
+        m = issuedPart.match(rx(`出单保险保费[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+        if (m) kpi.insurance_premium_total = capNum(m, 1);
+        m = issuedPart.match(rx(`期交[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+        if (m) kpi.insurance_periodic_issued = capNum(m, 1);
+        m = issuedPart.match(rx(`趸交[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+        if (m) kpi.insurance_single_issued = capNum(m, 1);
+        m = issuedPart.match(rx(`个养产品[ \\t]*(${NUM_TOKEN})[ \\t]*单[，,]?[ \\t]*金额[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
         if (m) {
-            kpi.pension_insurance_count = parseInt2(m[1]);
-            kpi.pension_insurance_amount = parseNumber(m[2]);
+            kpi.pension_insurance_count = capInt(m, 1);
+            kpi.pension_insurance_amount = capNum(m, 2);
         }
-        m = issuedPart.match(/辖内[ \t]*(\d+|[x✕])[ \t]*网点/i);
-        if (m) kpi.outlets_total = parseInt2(m[1]);
-        m = issuedPart.match(/今日出单网点[ \t]*(\d+|[x✕])[ \t]*个/i);
-        if (m) kpi.outlets_issued = parseInt2(m[1]);
+        m = issuedPart.match(rx(`辖内[ \\t]*(${NUM_TOKEN})[ \\t]*网点`));
+        if (m) kpi.outlets_total = capInt(m, 1);
+        m = issuedPart.match(rx(`今日出单网点[ \\t]*(${NUM_TOKEN})[ \\t]*个`));
+        if (m) kpi.outlets_issued = capInt(m, 1);
     }
 
-    // 代销贵金属
-    m = text.match(/代销[ \t]*[：:]?[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
-    if (m) kpi.gold_consignment = parseNumber(m[1]);
+    // 代销贵金属（"代销:万元"无数字 → 留空）
+    m = text.match(rx(`代销[ \\t]*[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    if (m) kpi.gold_consignment = capNum(m, 1);
 
     // 自营黄金（克）
-    m = text.match(/自营(?:存金通\d*号\/?)?(?:自营)?黄金[ \t]*[：:]?[ \t]*([\d.]+|[x✕])[ \t]*克?/i);
+    m = text.match(rx(`自营(?:存金通\\d*号\\/?)?(?:自营)?黄金[ \\t]*[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*克?`));
     if (m) {
-        kpi.gold_self = parseNumber(m[1]);
+        kpi.gold_self = capNum(m, 1);
     } else {
-        m = text.match(/自营存金通\d*号[ \t]*([\d.]+|[x✕])[ \t]*克?/i);
-        if (m) kpi.gold_self = parseNumber(m[1]);
+        m = text.match(rx(`自营存金通\\d*号[ \\t]*(${NUM_TOKEN})[ \\t]*克?`));
+        if (m) kpi.gold_self = capNum(m, 1);
     }
 
     // 自营白银
-    m = text.match(/自营白银[ \t]*[：:]?[ \t]*([\d.]+|[x✕])[ \t]*克?/i);
-    if (m) kpi.silver_self = parseNumber(m[1]);
+    m = text.match(rx(`自营白银[ \\t]*[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*克?`));
+    if (m) kpi.silver_self = capNum(m, 1);
 
-    // 存金通新签约
-    m = text.match(/存金通新签约[ \t]*[：:]?[ \t]*(\d+|[x✕])[ \t]*户?/i);
-    if (m) kpi.cunjintong_signup = parseInt2(m[1]);
-    // 存金通金额
-    m = text.match(/存金通.*?([\d.]+|[x✕])[ \t]*万/i);
-    if (m) kpi.cunjintong_amount = parseNumber(m[1]);
+    // 存金通新签约（"：户"无数字 → 留空）
+    m = text.match(rx(`存金通新签约[ \\t]*[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*户?`));
+    if (m) kpi.cunjintong_signup = capInt(m, 1);
+    // 存金通金额：仅同行，避免跨行误匹配基金/理财的"万元"
+    m = text.match(rx(`存金通[^\\n]{0,30}?(${NUM_TOKEN})[ \\t]*万`));
+    if (m) kpi.cunjintong_amount = capNum(m, 1);
 
     // 快e宝2号新开
-    m = text.match(/快e宝2号?新开(?:客?户数?)?[ \t]*[：:]?[ \t]*(\d+|[x✕])[ \t]*户?/i);
-    if (m) kpi.kuaibao_new = parseInt2(m[1]);
+    m = text.match(rx(`快e宝2号?新开(?:客?户数?)?[ \\t]*[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*户?`));
+    if (m) kpi.kuaibao_new = capInt(m, 1);
 
     // 快e宝2号销售
-    m = text.match(/快e宝2号?销售[ \t]*[：:]?[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
-    if (m) kpi.kuaibao_sales = parseNumber(m[1]);
+    m = text.match(rx(`快e宝2号?销售[ \\t]*[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    if (m) kpi.kuaibao_sales = capNum(m, 1);
 
     // 重点基金销售
-    m = text.match(/(?:其他)?(?:重点)?基金销售[ \t]*[：:]?[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
-    if (m) kpi.fund_sales = parseNumber(m[1]);
+    m = text.match(rx(`(?:其他)?(?:重点)?基金销售[ \\t]*[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    if (m) kpi.fund_sales = capNum(m, 1);
 
     // 长辈悦享销售
-    m = text.match(/长辈悦享销售[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
-    if (m) kpi.wealth_elder = parseNumber(m[1]);
+    m = text.match(rx(`长辈悦享销售[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    if (m) kpi.wealth_elder = capNum(m, 1);
 
     // 时时付/天天利销售
-    m = text.match(/(?:时时付|天天利)(?:[\/／](?:时时付|天天利))?(?:销售)?[：:]?[ \t]*([\d.]+|[x✕])[ \t]*万元?/i);
-    if (m) kpi.wealth_daily = parseNumber(m[1]);
+    m = text.match(rx(`(?:时时付|天天利)(?:[\\/／](?:时时付|天天利))?(?:销售)?[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    if (m) kpi.wealth_daily = capNum(m, 1);
 
     // 其他农银或法巴销售（不跨行匹配，避免匹配到下一行序号）
-    m = text.match(/其他农银或法巴销售[：:]?[ \t]*([\d.]+|[x✕])[ \t]*万/i);
-    if (m) kpi.wealth_other = parseNumber(m[1]);
+    m = text.match(rx(`其他农银或法巴销售[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*万`));
+    if (m) kpi.wealth_other = capNum(m, 1);
 
     // 个人养老金开户数（限定在"养老金"上下文内，避免匹配到快e宝的"开户数"）
-    m = text.match(/个人养老金[\s\S]{0,30}?开户数[：:][ \t]*(\d+|[x✕])/i);
+    m = text.match(rx(`个人养老金[\\s\\S]{0,40}?开户数[：:][ \\t]*(${NUM_TOKEN})`));
     if (!m) {
-        m = text.match(/个人养老金[ \t]*[：:]?[ \t]*(\d+|[x✕])[ \t]*[户个]/i);
+        m = text.match(rx(`个人养老金[ \\t]*[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*[户个]`));
     }
-    if (m) kpi.pension_account = parseInt2(m[1]);
+    if (m) kpi.pension_account = capInt(m, 1);
 
     // 个人养老金缴存金额
-    m = text.match(/缴存金额[：:][ \t]*([\d.]+|[x✕])/i);
-    if (m) kpi.pension_amount = parseNumber(m[1]);
+    m = text.match(rx(`缴存金额[：:][ \\t]*(${NUM_TOKEN})`));
+    if (m) kpi.pension_amount = capNum(m, 1);
 
     // 社保卡（排除"电子社保卡"）
-    m = text.match(/社保卡[ \t]*[：:]?[ \t]*(\d+|[x✕])[ \t]*[户张]?/i);
+    m = text.match(rx(`社保卡[ \\t]*[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*[户张]?`));
     if (m) {
-        const idx = text.search(/社保卡[ \t]*[：:]?[ \t]*(\d+|[x✕])/i);
+        const idx = text.search(rx(`社保卡[ \\t]*[：:]?[ \\t]*(${NUM_TOKEN})`));
         const prefix = text.slice(Math.max(0, idx - 2), idx);
         if (!prefix.endsWith('电子')) {
-            kpi.social_security_card = parseInt2(m[1]);
+            kpi.social_security_card = capInt(m, 1);
         }
     }
 
     // 电子社保卡
-    m = text.match(/电子社保卡[：:]?[ \t]*(\d+|[x✕])[ \t]*[张户]?/i);
-    if (m) kpi.e_social_security = parseInt2(m[1]);
+    m = text.match(rx(`电子社保卡[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*[张户]?`));
+    if (m) kpi.e_social_security = capInt(m, 1);
 
-    // 电子医保
-    m = text.match(/电子医保[：:]?[ \t]*(\d+|[x✕])[ \t]*[张户]?/i);
-    if (m) kpi.e_medical = parseInt2(m[1]);
+    // 电子医保（输入可无冒号）
+    m = text.match(rx(`电子医保[：:]?[ \\t]*(${NUM_TOKEN})[ \\t]*[张户]?`));
+    if (m) kpi.e_medical = capInt(m, 1);
 
     // 三方绑卡
-    m = text.match(/三方绑卡[：:]?[ \t]*(\d+|[x✕])/i);
-    if (m) kpi.bindcard_bindactivate = parseInt2(m[1]);
+    m = text.match(rx(`三方绑卡[：:]?[ \\t]*(${NUM_TOKEN})`));
+    if (m) kpi.bindcard_bindactivate = capInt(m, 1);
 
     // 企业微信添加
-    m = text.match(/企业微信添加[：:]?[ \t]*(\d+|[x✕])/i);
-    if (m) kpi.wecom_add = parseInt2(m[1]);
+    m = text.match(rx(`企业微信添加[：:]?[ \\t]*(${NUM_TOKEN})`));
+    if (m) kpi.wecom_add = capInt(m, 1);
 
     return kpi;
 }
@@ -715,8 +733,13 @@ function aggregateKpis(kpis) {
     return agg;
 }
 
+// 规则：显式 0 / X / ✕ / XX / xx → 0；真正缺数字 → 空字符串（不写 0）
 function fmt(val) {
-    if (val == null) return '0';
+    if (val == null || val === '') return '';
+    if (typeof val === 'number') {
+        if (Number.isNaN(val)) return '';
+        val = Math.round((val + Number.EPSILON) * 100) / 100;
+    }
     if (Number.isInteger(val)) return val.toString();
     return val.toFixed(2).replace(/\.?0+$/, '');
 }
@@ -779,42 +802,8 @@ function generateSummaryCredit(kpi) {
 信用卡进件 ${fmt(kpi.credit_card_submit)}张，当日申激绑${fmt(kpi.credit_card_bindactivate)}户，卡分期外呼 ${fmt(kpi.card_installment_calls)}笔，金额 ${fmt(kpi.card_installment_amount)}元、乐分易成功 ${fmt(kpi.lefenyi_count)} 笔，金额 ${fmt(kpi.lefenyi_amount)} 万元、汽车分期办理 ${fmt(kpi.car_installment_count)} 笔，金额 ${fmt(kpi.car_installment_amount)} 万元；车险分期 ${fmt(kpi.car_insurance_count)} 笔，金额 ${fmt(kpi.car_insurance_amount)} 万元。聚合码商户进件${fmt(kpi.juhe_merchant)}户，小蓝环新增${fmt(kpi.xiaolanhuan_new)}户`;
 }
 
-// ========== UI 逻辑 ==========
-
-let parsedBranches = [];
-let aggregatedKpi = null;
-
-function parseAndShow() {
-    const text = document.getElementById('rawText').value;
-    if (!text.trim()) {
-        alert('请粘贴日报内容');
-        return;
-    }
-    const parts = splitReports(text);
-    if (parts.length === 0) {
-        alert('未识别到任何支行数据');
-        return;
-    }
-    parsedBranches = parts.map(parseBranchReport);
-    aggregatedKpi = aggregateKpis(parsedBranches);
-
-    document.getElementById('output1').textContent = generateSummaryPersonal(aggregatedKpi);
-    document.getElementById('output2').textContent = generateSummaryCredit(aggregatedKpi);
-    document.getElementById('output3').textContent = generateSummaryNet(aggregatedKpi);
-    document.getElementById('output4').textContent = generateSummaryInsurance(aggregatedKpi);
-
-    const dateStr = aggregatedKpi.date ?
-        `${aggregatedKpi.date.getFullYear()}年${aggregatedKpi.date.getMonth()+1}月${aggregatedKpi.date.getDate()}日` : '';
-    document.getElementById('resultTitle').textContent = `汇总结果 (${aggregatedKpi.branch} ${dateStr})`;
-    document.getElementById('branchCount').textContent = parsedBranches.length;
-
-    renderTable();
-    document.getElementById('result').style.display = 'block';
-    document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
-}
-
-function renderTable() {
-    const allHeaders = [
+function getTableColumnDefs() {
+    return [
         { name: '支行', cls: '', field: 'branch' },
         { name: '进件', cls: 'th-credit', field: 'credit_card_submit' },
         { name: '申激绑', cls: 'th-credit', field: 'credit_card_bindactivate' },
@@ -827,7 +816,6 @@ function renderTable() {
         { name: '车险笔', cls: 'th-credit', field: 'car_insurance_count' },
         { name: '车险额', cls: 'th-credit', field: 'car_insurance_amount' },
         { name: '聚合码', cls: 'th-credit', field: 'juhe_merchant' },
-        { name: '小蓝环激活', cls: 'th-credit', field: 'xiaolanhuan_activate' },
         { name: '小蓝环新增', cls: 'th-credit', field: 'xiaolanhuan_new' },
         { name: '掌银', cls: 'th-net', field: 'mobile_bank_register' },
         { name: '微银行', cls: 'th-net', field: 'webank_follow' },
@@ -865,6 +853,98 @@ function renderTable() {
         { name: '三方绑卡', cls: 'th-personal', field: 'bindcard_bindactivate' },
         { name: '企微', cls: 'th-personal', field: 'wecom_add' }
     ];
+}
+
+function getExcelColumnDefs() {
+    return [
+        { name: '支行', field: 'branch' },
+        { name: '日期', field: 'date' },
+        { name: '信用卡进件', field: 'credit_card_submit' },
+        { name: '申激绑', field: 'credit_card_bindactivate' },
+        { name: '卡分期笔数', field: 'card_installment_calls' },
+        { name: '卡分期金额', field: 'card_installment_amount' },
+        { name: '乐分易笔数', field: 'lefenyi_count' },
+        { name: '乐分易金额', field: 'lefenyi_amount' },
+        { name: '汽车分期笔数', field: 'car_installment_count' },
+        { name: '汽车分期金额', field: 'car_installment_amount' },
+        { name: '车险分期笔数', field: 'car_insurance_count' },
+        { name: '车险分期金额', field: 'car_insurance_amount' },
+        { name: '聚合码商户', field: 'juhe_merchant' },
+        { name: '小蓝环新增', field: 'xiaolanhuan_new' },
+        { name: '掌银注册', field: 'mobile_bank_register' },
+        { name: '微银行关注', field: 'webank_follow' },
+        { name: '无卡化', field: 'cardless_counter' },
+        { name: '乡村版掌银促活', field: 'rural_mobile_activate' },
+        { name: '全量行外吸金(万)', field: 'personal_external_total' },
+        { name: '定期存款(万)', field: 'fixed_deposit' },
+        { name: '个人定期行外吸金(万)', field: 'external_deposit' },
+        { name: '个人理财行外吸金(万)', field: 'wealth_external' },
+        { name: '美元定期(万美元)', field: 'usd_deposit' },
+        { name: '期交(万)', field: 'insurance_periodic' },
+        { name: '趸交(万)', field: 'insurance_single' },
+        { name: '出单保费(万)', field: 'insurance_premium_total' },
+        { name: '出单期交(万)', field: 'insurance_periodic_issued' },
+        { name: '出单趸交(万)', field: 'insurance_single_issued' },
+        { name: '个养产品(单)', field: 'pension_insurance_count' },
+        { name: '个养金额(万)', field: 'pension_insurance_amount' },
+        { name: '辖内网点', field: 'outlets_total' },
+        { name: '出单网点', field: 'outlets_issued' },
+        { name: '代销(万)', field: 'gold_consignment' },
+        { name: '自营黄金(克)', field: 'gold_self' },
+        { name: '自营白银(克)', field: 'silver_self' },
+        { name: '存金通(户)', field: 'cunjintong_signup' },
+        { name: '快e宝新开', field: 'kuaibao_new' },
+        { name: '快e宝销售(万)', field: 'kuaibao_sales' },
+        { name: '其他重点基金销售(万)', field: 'fund_sales' },
+        { name: '长辈悦享(万)', field: 'wealth_elder' },
+        { name: '时时付天天利(万)', field: 'wealth_daily' },
+        { name: '其他农银法巴(万)', field: 'wealth_other' },
+        { name: '养老金开户', field: 'pension_account' },
+        { name: '养老金缴存(元)', field: 'pension_amount' },
+        { name: '社保卡(张)', field: 'social_security_card' },
+        { name: '电子社保卡(户)', field: 'e_social_security' },
+        { name: '电子医保(户)', field: 'e_medical' },
+        { name: '三方绑卡', field: 'bindcard_bindactivate' },
+        { name: '企业微信', field: 'wecom_add' }
+    ];
+}
+
+// ========== UI 逻辑 ==========
+
+let parsedBranches = [];
+let aggregatedKpi = null;
+
+function parseAndShow() {
+    const text = document.getElementById('rawText').value;
+    if (!text.trim()) {
+        alert('请粘贴日报内容');
+        return;
+    }
+    const parts = splitReports(text);
+    if (parts.length === 0) {
+        alert('未识别到任何支行数据');
+        return;
+    }
+    parsedBranches = parts.map(parseBranchReport);
+    aggregatedKpi = aggregateKpis(parsedBranches);
+
+    document.getElementById('output1').textContent = generateSummaryPersonal(aggregatedKpi);
+    document.getElementById('output2').textContent = generateSummaryCredit(aggregatedKpi);
+    document.getElementById('output3').textContent = generateSummaryNet(aggregatedKpi);
+    document.getElementById('output4').textContent = generateSummaryInsurance(aggregatedKpi);
+
+    const dateStr = aggregatedKpi.date ?
+        `${aggregatedKpi.date.getFullYear()}年${aggregatedKpi.date.getMonth()+1}月${aggregatedKpi.date.getDate()}日` : '';
+    document.getElementById('resultTitle').textContent = `汇总结果 (${aggregatedKpi.branch} ${dateStr})`;
+    document.getElementById('branchCount').textContent = parsedBranches.length;
+
+    renderTable();
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderTable() {
+    const allHeaders = getTableColumnDefs();
 
     // 过滤掉没有数据的列（支行列始终保留）
     const headers = allHeaders.filter(h => {
@@ -954,58 +1034,7 @@ function clearAll() {
 function exportExcel() {
     if (!parsedBranches.length) return;
 
-    const allColumns = [
-        { name: '支行', field: 'branch' },
-        { name: '日期', field: 'date' },
-        { name: '信用卡进件', field: 'credit_card_submit' },
-        { name: '申激绑', field: 'credit_card_bindactivate' },
-        { name: '卡分期笔数', field: 'card_installment_calls' },
-        { name: '卡分期金额', field: 'card_installment_amount' },
-        { name: '乐分易笔数', field: 'lefenyi_count' },
-        { name: '乐分易金额', field: 'lefenyi_amount' },
-        { name: '汽车分期笔数', field: 'car_installment_count' },
-        { name: '汽车分期金额', field: 'car_installment_amount' },
-        { name: '车险分期笔数', field: 'car_insurance_count' },
-        { name: '车险分期金额', field: 'car_insurance_amount' },
-        { name: '聚合码商户', field: 'juhe_merchant' },
-        { name: '小蓝环激活', field: 'xiaolanhuan_activate' },
-        { name: '小蓝环新增', field: 'xiaolanhuan_new' },
-        { name: '掌银注册', field: 'mobile_bank_register' },
-        { name: '微银行关注', field: 'webank_follow' },
-        { name: '无卡化', field: 'cardless_counter' },
-        { name: '乡村版掌银促活', field: 'rural_mobile_activate' },
-        { name: '全量行外吸金(万)', field: 'personal_external_total' },
-        { name: '定期存款(万)', field: 'fixed_deposit' },
-        { name: '个人定期行外吸金(万)', field: 'external_deposit' },
-        { name: '个人理财行外吸金(万)', field: 'wealth_external' },
-        { name: '美元定期(万美元)', field: 'usd_deposit' },
-        { name: '期交(万)', field: 'insurance_periodic' },
-        { name: '趸交(万)', field: 'insurance_single' },
-        { name: '出单保费(万)', field: 'insurance_premium_total' },
-        { name: '出单期交(万)', field: 'insurance_periodic_issued' },
-        { name: '出单趸交(万)', field: 'insurance_single_issued' },
-        { name: '个养产品(单)', field: 'pension_insurance_count' },
-        { name: '个养金额(万)', field: 'pension_insurance_amount' },
-        { name: '辖内网点', field: 'outlets_total' },
-        { name: '出单网点', field: 'outlets_issued' },
-        { name: '代销(万)', field: 'gold_consignment' },
-        { name: '自营黄金(克)', field: 'gold_self' },
-        { name: '自营白银(克)', field: 'silver_self' },
-        { name: '存金通(户)', field: 'cunjintong_signup' },
-        { name: '快e宝新开', field: 'kuaibao_new' },
-        { name: '快e宝销售(万)', field: 'kuaibao_sales' },
-        { name: '其他重点基金销售(万)', field: 'fund_sales' },
-        { name: '长辈悦享(万)', field: 'wealth_elder' },
-        { name: '时时付天天利(万)', field: 'wealth_daily' },
-        { name: '其他农银法巴(万)', field: 'wealth_other' },
-        { name: '养老金开户', field: 'pension_account' },
-        { name: '养老金缴存(元)', field: 'pension_amount' },
-        { name: '社保卡(张)', field: 'social_security_card' },
-        { name: '电子社保卡(户)', field: 'e_social_security' },
-        { name: '电子医保(户)', field: 'e_medical' },
-        { name: '三方绑卡', field: 'bindcard_bindactivate' },
-        { name: '企业微信', field: 'wecom_add' }
-    ];
+    const allColumns = getExcelColumnDefs();
 
     // 过滤掉没有数据的列（支行和日期列始终保留）
     const columns = allColumns.filter(col => {
@@ -1044,6 +1073,27 @@ function exportExcel() {
         `${aggregatedKpi.date.getFullYear()}${String(aggregatedKpi.date.getMonth()+1).padStart(2,'0')}${String(aggregatedKpi.date.getDate()).padStart(2,'0')}` : 'unknown';
     XLSX.writeFile(wb, `学府支行业绩_${dateStr}.xlsx`);
 }
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        parseNumber,
+        parseInt2,
+        extractBranchDate,
+        parseBranchReport,
+        splitReports,
+        sumValues,
+        aggregateKpis,
+        fmt,
+        formatDate,
+        generateSummaryPersonal,
+        generateSummaryNet,
+        generateSummaryCredit,
+        generateSummaryInsurance,
+        getTableColumnDefs,
+        getExcelColumnDefs
+    };
+}
+
 </script>
 </body>
 </html>
