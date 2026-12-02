@@ -329,7 +329,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     <div class="card">
         <h2>批量粘贴日报</h2>
-        <p class="hint">将所有支行的日报文本粘贴到下方，系统会自动按"XX支行"分割解析并汇总为学府支行业绩。</p>
+        <p class="hint">将所有支行的日报文本粘贴到下方，系统会自动按"XX支行"分割解析并汇总为学府支行业绩。以「营业室」开头的日报会作为学府支行营业室计入汇总。</p>
         <textarea id="rawText" placeholder="粘贴日报内容...
 
 示例：
@@ -462,22 +462,27 @@ function rx(pattern, flags) {
     return new RegExp(pattern, flags == null ? 'i' : flags);
 }
 
+function canonicalizeBranch(name) {
+    if (name === '营业室' || name === '学府支行营业室') return '学府支行营业室';
+    return name;
+}
+
 function extractBranchDate(text) {
-    // 匹配 "XX支行" 或 "XX支行营业室" + 日期
-    const pattern = /([\u4e00-\u9fa5]+支行(?:营业室)?)\s*(\d{1,2})月(\d{1,2})日/;
+    // 先匹配 "XX支行营业室"，再 "XX支行"，再独立「营业室」（含「营业室网点」日期写法）
+    const pattern = /([\u4e00-\u9fa5]+支行营业室|[\u4e00-\u9fa5]+支行|营业室)(?:网点)?\s*(\d{1,2})月(\d{1,2})日/;
     const match = text.match(pattern);
     if (match) {
-        const branch = match[1];
+        const branch = canonicalizeBranch(match[1]);
         const month = parseInt(match[2]);
         const day = parseInt(match[3]);
         const year = new Date().getFullYear();
         return { branch, date: new Date(year, month - 1, day) };
     }
-    // 只匹配支行名
-    const pattern2 = /([\u4e00-\u9fa5]+支行(?:营业室)?)/;
+    // 只匹配支行/营业室名
+    const pattern2 = /([\u4e00-\u9fa5]+支行营业室|[\u4e00-\u9fa5]+支行|营业室)/;
     const match2 = text.match(pattern2);
     if (match2) {
-        return { branch: match2[1], date: null };
+        return { branch: canonicalizeBranch(match2[1]), date: null };
     }
     return { branch: '', date: null };
 }
@@ -628,7 +633,7 @@ function parseBranchReport(text) {
     }
 
     // 全量个人资金行外吸金
-    m = text.match(rx(`全量个人资金行外吸金[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
+    m = text.match(rx(`全量个人资金行外吸金?[ \\t]*(${NUM_TOKEN})[ \\t]*万元?`));
     if (m) kpi.personal_external_total = capNum(m, 1);
 
     // 个人定期存款行外吸金
@@ -771,16 +776,16 @@ function parseBranchReport(text) {
 }
 
 function splitReports(text) {
-    const pattern = /[\u4e00-\u9fa5]+支行(?:营业室)?/g;
+    const pattern = /[\u4e00-\u9fa5]+支行营业室|[\u4e00-\u9fa5]+支行|营业室/g;
     const matches = [...text.matchAll(pattern)];
     if (matches.length === 0) {
         return text.trim() ? [text.trim()] : [];
     }
 
-    // 按支行名称分组，合并同一支行的多段内容
+    // 按支行名称分组，合并同一支行的多段内容；「营业室」与「学府支行营业室」视为同一网点
     const branchParts = {};
     for (let i = 0; i < matches.length; i++) {
-        const branchName = matches[i][0];
+        const branchName = canonicalizeBranch(matches[i][0]);
         const start = matches[i].index;
         const end = i + 1 < matches.length ? matches[i + 1].index : text.length;
         const part = text.slice(start, end).trim();
